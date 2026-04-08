@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IA & Humain - Collaboration</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0f1117;
+            color: #e1e4e8;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            padding: 2rem 1rem 1rem;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #7c5cfc, #36b5f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: #8b949e;
+            margin-top: 0.4rem;
+            font-size: 0.95rem;
+        }
+
+        .editor-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            padding: 1.5rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .editor-panel {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .editor-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.6rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .label-ia { color: #7c5cfc; }
+        .label-humain { color: #36b5f0; }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .dot-ia { background: #7c5cfc; }
+        .dot-humain { background: #36b5f0; }
+
+        textarea {
+            width: 100%;
+            height: 260px;
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            color: #e1e4e8;
+            padding: 1rem;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            resize: vertical;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #7c5cfc;
+        }
+
+        textarea#textHumain:focus {
+            border-color: #36b5f0;
+        }
+
+        .actions {
+            text-align: center;
+            padding: 0 2rem;
+        }
+
+        button {
+            background: linear-gradient(135deg, #7c5cfc, #36b5f0);
+            color: #fff;
+            border: none;
+            padding: 0.7rem 2rem;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button:hover { opacity: 0.85; }
+
+        .btn-clear {
+            background: transparent;
+            border: 1px solid #30363d;
+            color: #8b949e;
+            margin-left: 0.75rem;
+        }
+
+        .btn-clear:hover {
+            border-color: #8b949e;
+            color: #e1e4e8;
+        }
+
+        .diff-section {
+            max-width: 1400px;
+            margin: 1.5rem auto 2rem;
+            padding: 0 2rem;
+        }
+
+        .diff-section h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: #8b949e;
+        }
+
+        .diff-output {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 1.25rem;
+            line-height: 1.8;
+            font-size: 0.95rem;
+            min-height: 80px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .diff-output:empty::before {
+            content: "Collez vos textes ci-dessus puis cliquez sur \"Comparer\" pour voir les differences.";
+            color: #484f58;
+            font-style: italic;
+        }
+
+        .added {
+            background: rgba(54, 181, 240, 0.15);
+            color: #58d1ff;
+            border-radius: 3px;
+            padding: 0.1em 0.2em;
+            text-decoration: none;
+        }
+
+        .removed {
+            background: rgba(124, 92, 252, 0.15);
+            color: #a78bfa;
+            text-decoration: line-through;
+            border-radius: 3px;
+            padding: 0.1em 0.2em;
+        }
+
+        .legend {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 0.75rem;
+            font-size: 0.85rem;
+            color: #8b949e;
+        }
+
+        .legend span {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .legend-box {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            display: inline-block;
+        }
+
+        .legend-removed { background: rgba(124, 92, 252, 0.25); border: 1px solid #7c5cfc; }
+        .legend-added { background: rgba(54, 181, 240, 0.25); border: 1px solid #36b5f0; }
+        .legend-unchanged { background: #161b22; border: 1px solid #30363d; }
+
+        .stats {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 0.75rem;
+            font-size: 0.85rem;
+            color: #8b949e;
+        }
+
+        .stats strong { color: #e1e4e8; }
+
+        @media (max-width: 768px) {
+            .editor-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>IA & Humain</h1>
+    <p>Visualisez la valeur ajoutee de la collaboration entre intelligence artificielle et intelligence humaine</p>
+</header>
+
+<div class="editor-container">
+    <div class="editor-panel">
+        <div class="editor-label label-ia">
+            <span class="dot dot-ia"></span> Texte IA (original)
+        </div>
+        <textarea id="textIA" placeholder="Collez ici le texte genere par l'IA..."></textarea>
+    </div>
+    <div class="editor-panel">
+        <div class="editor-label label-humain">
+            <span class="dot dot-humain"></span> Texte Humain (modifie)
+        </div>
+        <textarea id="textHumain" placeholder="Collez ici le texte modifie par l'humain..."></textarea>
+    </div>
+</div>
+
+<div class="actions">
+    <button onclick="compare()">Comparer</button>
+    <button class="btn-clear" onclick="clearAll()">Effacer</button>
+</div>
+
+<div class="diff-section">
+    <h2>Differences</h2>
+    <div class="diff-output" id="diffOutput"></div>
+    <div class="legend" id="legend" style="display:none">
+        <span><span class="legend-box legend-removed"></span> Retire par l'humain</span>
+        <span><span class="legend-box legend-added"></span> Ajoute par l'humain</span>
+        <span><span class="legend-box legend-unchanged"></span> Inchange</span>
+    </div>
+    <div class="stats" id="stats"></div>
+</div>
+
+<script>
+// Myers diff algorithm on words
+function diffWords(oldText, newText) {
+    const oldWords = tokenize(oldText);
+    const newWords = tokenize(newText);
+    const ops = myersDiff(oldWords, newWords);
+    return ops;
+}
+
+function tokenize(text) {
+    // Split keeping whitespace attached to words for faithful reconstruction
+    return text.match(/\S+|\n/g) || [];
+}
+
+function myersDiff(a, b) {
+    const N = a.length;
+    const M = b.length;
+    const max = N + M;
+    const v = new Array(2 * max + 1);
+    v[max + 1] = 0;
+    const trace = [];
+
+    for (let d = 0; d <= max; d++) {
+        const newV = v.slice();
+        for (let k = -d; k <= d; k += 2) {
+            let x;
+            if (k === -d || (k !== d && v[max + k - 1] < v[max + k + 1])) {
+                x = v[max + k + 1];
+            } else {
+                x = v[max + k - 1] + 1;
+            }
+            let y = x - k;
+            while (x < N && y < M && a[x] === b[y]) {
+                x++;
+                y++;
+            }
+            newV[max + k] = x;
+            if (x >= N && y >= M) {
+                trace.push(newV);
+                return buildResult(trace, a, b, max);
+            }
+        }
+        trace.push(newV.slice());
+        for (let k = -d; k <= d; k += 2) {
+            v[max + k] = newV[max + k];
+        }
+    }
+    return [];
+}
+
+function buildResult(trace, a, b, max) {
+    let x = a.length;
+    let y = b.length;
+    const ops = [];
+
+    for (let d = trace.length - 1; d >= 0; d--) {
+        const v = trace[d];
+        const k = x - y;
+        let prevK;
+        if (k === -d || (k !== d && (d > 0 ? trace[d-1] : [0])[max + k - 1] < (d > 0 ? trace[d-1] : [0])[max + k + 1])) {
+            prevK = k + 1;
+        } else {
+            prevK = k - 1;
+        }
+        const prevV = d > 0 ? trace[d - 1] : null;
+        const prevX = prevV ? prevV[max + prevK] : 0;
+        const prevY = prevX - prevK;
+
+        // Diagonal (equal)
+        while (x > prevX && y > prevY) {
+            x--;
+            y--;
+            ops.unshift({ type: 'equal', value: a[x] });
+        }
+
+        if (d > 0) {
+            if (prevK < k) {
+                // Deletion
+                x--;
+                ops.unshift({ type: 'removed', value: a[x] });
+            } else {
+                // Insertion
+                y--;
+                ops.unshift({ type: 'added', value: b[y] });
+            }
+        }
+    }
+    return ops;
+}
+
+function compare() {
+    const ia = document.getElementById('textIA').value;
+    const humain = document.getElementById('textHumain').value;
+    const output = document.getElementById('diffOutput');
+    const legend = document.getElementById('legend');
+    const stats = document.getElementById('stats');
+
+    if (!ia.trim() && !humain.trim()) {
+        output.innerHTML = '';
+        legend.style.display = 'none';
+        stats.innerHTML = '';
+        return;
+    }
+
+    const ops = diffWords(ia, humain);
+    let html = '';
+    let added = 0, removed = 0, unchanged = 0;
+
+    ops.forEach(op => {
+        const escaped = op.value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        if (op.type === 'equal') {
+            html += escaped + ' ';
+            unchanged++;
+        } else if (op.type === 'removed') {
+            html += `<span class="removed">${escaped}</span> `;
+            removed++;
+        } else if (op.type === 'added') {
+            html += `<span class="added">${escaped}</span> `;
+            added++;
+        }
+    });
+
+    output.innerHTML = html;
+    legend.style.display = 'flex';
+
+    const total = added + removed + unchanged;
+    const pct = total > 0 ? Math.round(((added + removed) / (unchanged + removed)) * 100) : 0;
+    stats.innerHTML = `
+        <span>Mots retires : <strong>${removed}</strong></span>
+        <span>Mots ajoutes : <strong>${added}</strong></span>
+        <span>Mots inchanges : <strong>${unchanged}</strong></span>
+        <span>Taux de modification : <strong>${pct}%</strong></span>
+    `;
+}
+
+function clearAll() {
+    document.getElementById('textIA').value = '';
+    document.getElementById('textHumain').value = '';
+    document.getElementById('diffOutput').innerHTML = '';
+    document.getElementById('legend').style.display = 'none';
+    document.getElementById('stats').innerHTML = '';
+}
+
+// Auto-compare on paste
+document.getElementById('textIA').addEventListener('input', autoCompare);
+document.getElementById('textHumain').addEventListener('input', autoCompare);
+
+function autoCompare() {
+    const ia = document.getElementById('textIA').value;
+    const humain = document.getElementById('textHumain').value;
+    if (ia.trim() && humain.trim()) compare();
+}
+</script>
+
+</body>
+</html>

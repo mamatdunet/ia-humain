@@ -1,0 +1,8 @@
+{
+  "name": "ia-humain",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "vercel": "^50.42.0"
+  }
+}
