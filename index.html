@@ -112,14 +112,14 @@
 
         button:hover { opacity: 0.85; }
 
-        .btn-clear {
+        .btn-clear, .btn-example {
             background: transparent;
             border: 1px solid #30363d;
             color: #8b949e;
             margin-left: 0.75rem;
         }
 
-        .btn-clear:hover {
+        .btn-clear:hover, .btn-example:hover {
             border-color: #8b949e;
             color: #e1e4e8;
         }
@@ -150,7 +150,7 @@
         }
 
         .diff-output:empty::before {
-            content: "Collez vos textes ci-dessus puis cliquez sur \"Comparer\" pour voir les differences.";
+            content: "Collez vos textes ci-dessus puis cliquez sur \"Comparer\" pour voir les différences.";
             color: #484f58;
             font-style: italic;
         }
@@ -215,7 +215,7 @@
 
 <header>
     <h1>IA & Humain</h1>
-    <p>Visualisez la valeur ajoutee de la collaboration entre intelligence artificielle et intelligence humaine</p>
+    <p>Visualisez la valeur ajoutée de la collaboration entre intelligence artificielle et intelligence humaine</p>
 </header>
 
 <div class="editor-container">
@@ -223,28 +223,29 @@
         <div class="editor-label label-ia">
             <span class="dot dot-ia"></span> Texte IA (original)
         </div>
-        <textarea id="textIA" placeholder="Collez ici le texte genere par l'IA..."></textarea>
+        <textarea id="textIA" placeholder="Collez ici le texte généré par l'IA..."></textarea>
     </div>
     <div class="editor-panel">
         <div class="editor-label label-humain">
-            <span class="dot dot-humain"></span> Texte Humain (modifie)
+            <span class="dot dot-humain"></span> Texte Humain (modifié)
         </div>
-        <textarea id="textHumain" placeholder="Collez ici le texte modifie par l'humain..."></textarea>
+        <textarea id="textHumain" placeholder="Collez ici le texte modifié par l'humain..."></textarea>
     </div>
 </div>
 
 <div class="actions">
     <button onclick="compare()">Comparer</button>
+    <button class="btn-example" onclick="loadExample()">Exemple</button>
     <button class="btn-clear" onclick="clearAll()">Effacer</button>
 </div>
 
 <div class="diff-section">
-    <h2>Differences</h2>
+    <h2>Différences</h2>
     <div class="diff-output" id="diffOutput"></div>
     <div class="legend" id="legend" style="display:none">
-        <span><span class="legend-box legend-removed"></span> Retire par l'humain</span>
-        <span><span class="legend-box legend-added"></span> Ajoute par l'humain</span>
-        <span><span class="legend-box legend-unchanged"></span> Inchange</span>
+        <span><span class="legend-box legend-removed"></span> Retiré par l'humain</span>
+        <span><span class="legend-box legend-added"></span> Ajouté par l'humain</span>
+        <span><span class="legend-box legend-unchanged"></span> Inchangé</span>
     </div>
     <div class="stats" id="stats"></div>
 </div>
@@ -377,9 +378,9 @@ function compare() {
     const total = added + removed + unchanged;
     const pct = total > 0 ? Math.round(((added + removed) / (unchanged + removed)) * 100) : 0;
     stats.innerHTML = `
-        <span>Mots retires : <strong>${removed}</strong></span>
-        <span>Mots ajoutes : <strong>${added}</strong></span>
-        <span>Mots inchanges : <strong>${unchanged}</strong></span>
+        <span>Mots retirés : <strong>${removed}</strong></span>
+        <span>Mots ajoutés : <strong>${added}</strong></span>
+        <span>Mots inchangés : <strong>${unchanged}</strong></span>
         <span>Taux de modification : <strong>${pct}%</strong></span>
     `;
 }
@@ -390,6 +391,50 @@ function clearAll() {
     document.getElementById('diffOutput').innerHTML = '';
     document.getElementById('legend').style.display = 'none';
     document.getElementById('stats').innerHTML = '';
+}
+
+function loadExample() {
+    document.getElementById('textIA').value = `Vous avez une idée de site, d\u2019outil ou d\u2019appli qui tra\u00eene dans un coin de votre t\u00eate depuis des mois ? Un truc utile pour votre asso, votre quartier, votre projet citoyen ? Bonne nouvelle : vous n\u2019avez plus besoin de savoir coder pour commencer \u00e0 lui donner vie.
+Le vibe coding, c\u2019est la nouvelle fa\u00e7on de créer avec l\u2019IA : on lui décrit ce qu\u2019on imagine, en langage courant, et elle gén\u00e8re le code. Pas de magie noire, pas de dipl\u00f4me requis \u2014 juste de la curiosité et une bonne idée.
+Apr\u00e8s l\u2019explosion de ChatGPT, voil\u00e0 la prochaine étape : passer de \u201cl\u2019IA qui répond\u201d \u00e0 \u201cl\u2019IA qui construit\u201d. Sites web, petites applications, outils sur mesure\u2026 les possibilités sont réelles. Les limites aussi, et on en parlera franchement.
+Au programme :
+
+Un temps de présentation pour comprendre ce qu\u2019est le vibe coding, comment \u00e7a marche, ce que \u00e7a permet vraiment (et ce que \u00e7a ne fait pas)
+Beaucoup d\u2019expérimentation en bin\u00f4me ou en petit groupe, sur vos propres idées
+Une attention particuli\u00e8re aux projets d\u2019intér\u00eat général : initiatives citoyennes, outils associatifs, projets bénévoles, idées personnelles avec un impact collectif
+
+Cet atelier est fait pour vous si\u2026
+
+Vous débutez compl\u00e8tement \u2192 vous \u00eates les bienvenus, c\u2019est m\u00eame pour vous qu\u2019on l\u2019a con\u00e7u
+Vous \u00eates curieux sans \u00eatre expert \u2192 parfait, c\u2019est l\u2019état d\u2019esprit idéal
+Vous avez déj\u00e0 bidouillé avec ces outils \u2192 venez partager vos réussites, vos gal\u00e8res et filer un coup de main
+
+15 places disponibles. Venez avec vos idées, m\u00eame floues. On s\u2019occupe du reste.`;
+
+    document.getElementById('textHumain').value = `Vous avez une id\u00e9e de site, d\u2019outil ou d\u2019appli qui tra\u00eene dans un coin de votre t\u00eate depuis des mois ? Un truc utile pour votre asso, votre quartier ou votre pomme ?
+
+Mais bon, vous ne savez pas coder ou avez des bases un peu rouill\u00e9es ?
+
+Bonne nouvelle : vous avez peut-\u00eatre un autre moyen de parvenir \u00e0 vos fins !
+
+Le vibecoding, c\u2019est la nouvelle fa\u00e7on de cr\u00e9er avec l\u2019IA : on lui d\u00e9crit ce qu\u2019on imagine, en langage courant, en pianotant sur son clavier ou pourquoi pas en lui dictant vos ordres \u00e0 l\u2019oral et la machine g\u00e9n\u00e8re le code et donc l\u2019application finale de vos r\u00eaves.
+
+Une des comp\u00e9tences cl\u00e9s ici, c\u2019est de savoir ce que l\u2019on veut pour guider la machine ! Bien s\u00fbr, ce n\u2019est pas un long fleuve tranquille : \u00e7a ne marche pas toujours comme on veut, il faut tout de m\u00eame apprendre quelques bases techniques en pratiquant et il faut savoir s\u2019imposer des limites pour les projets qui impliquent la gestion de donn\u00e9es sensibles.
+
+Au programme :
+- Un temps de pr\u00e9sentation pour comprendre ce qu\u2019est le vibecoding, comment \u00e7a marche, ce que \u00e7a permet de faire avec quelques exemples \u00e0 la cl\u00e9 (et ce que \u00e7a ne fait pas pour l\u2019instant)
+- Beaucoup d\u2019exp\u00e9rimentation en bin\u00f4me ou en petit groupe, sur vos propres id\u00e9es (amenez votre ordi !)
+
+On b\u00fbchera ensemble sur des projets d\u2019int\u00e9r\u00eat g\u00e9n\u00e9ral : initiatives citoyennes, outils associatifs, projets b\u00e9n\u00e9voles, id\u00e9es personnelles avec un impact collectif
+
+Cet atelier est fait pour vous si\u2026
+- Vous d\u00e9butez compl\u00e8tement \u2192 vous \u00eates les bienvenus, c\u2019est m\u00eame pour vous qu\u2019on l\u2019a con\u00e7u.
+- Vous \u00eates curieux sans \u00eatre expert \u2192 parfait, c\u2019est l\u2019\u00e9tat d\u2019esprit id\u00e9al
+- Vous avez d\u00e9j\u00e0 bidouill\u00e9 avec ces outils \u2192 vous en apprendrez peut-\u00eatre moins mais venez partager vos r\u00e9ussites, vos gal\u00e8res et filer un coup de main !
+
+15 places disponibles.`;
+
+    compare();
 }
 
 // Auto-compare on paste
